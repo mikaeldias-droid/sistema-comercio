@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { get, post, put, del } from "../services/api";
+import {
+  listar as listarUsuarios,
+  criar as criarUsuario,
+  atualizar as atualizarUsuario,
+  remover as removerUsuario,
+} from "../services/usuariosService";
 import "./Usuarios.css";
 
 function Usuarios() {
@@ -15,19 +20,33 @@ function Usuarios() {
   const [editandoId, setEditandoId] = useState(null);
 
   async function carregarUsuarios() {
-    setCarregando(true);
     try {
-      const data = await get("/usuarios");
+      const data = await listarUsuarios();
       setUsuarios(data);
     } catch (err) {
-      setErro("Erro ao carregar usuários. Verifique se a API está em execução.");
+      setErro(err.message || "Erro ao carregar usuários. Verifique se a API está em execução.");
     } finally {
       setCarregando(false);
     }
   }
 
   useEffect(() => {
-    carregarUsuarios();
+    let ativo = true;
+    listarUsuarios()
+      .then((data) => {
+        if (ativo) setUsuarios(data);
+      })
+      .catch((err) => {
+        if (ativo) {
+          setErro(err.message || "Erro ao carregar usuários. Verifique se a API está em execução.");
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   function limparCampos() {
@@ -49,10 +68,10 @@ function Usuarios() {
         if (senha.trim()) {
           payload.senha = senha;
         }
-        await put(`/usuarios/${editandoId}`, payload);
+        await atualizarUsuario(editandoId, payload);
         setSucesso("Usuário atualizado com sucesso!");
       } else {
-        await post("/usuarios", { nome, login, senha, perfil });
+        await criarUsuario({ nome, login, senha, perfil });
         setSucesso("Usuário cadastrado com sucesso!");
       }
 
@@ -77,7 +96,7 @@ function Usuarios() {
     setErro("");
     setSucesso("");
     try {
-      await del(`/usuarios/${id}`);
+      await removerUsuario(id);
       setSucesso("Usuário excluído com sucesso!");
       await carregarUsuarios();
     } catch (err) {

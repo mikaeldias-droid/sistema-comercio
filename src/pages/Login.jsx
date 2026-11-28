@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { post } from "../services/api";
+import { login } from "../services/authService";
 import "./Login.css";
 
 function Login() {
@@ -14,14 +14,10 @@ function Login() {
     setErro("");
 
     try {
-      await post("/login", { login: usuario, senha });
+      await login({ login: usuario, senha });
       navigate("/usuarios");
     } catch (err) {
-      if (err.status === 401) {
-        setErro("Usuário ou senha inválidos");
-      } else {
-        setErro(err.message || "Erro ao conectar à API");
-      }
+      setErro(err.message || "Erro ao conectar à API");
     }
   }
 

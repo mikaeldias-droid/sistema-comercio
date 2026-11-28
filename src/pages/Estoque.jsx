@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
-import { get, post, put } from "../services/api";
+import {
+  listar as listarEstoque,
+  criar as criarItemEstoque,
+  atualizar as atualizarItemEstoque,
+} from "../services/estoqueService";
 import "./Estoque.css";
 
 function Estoque() {
@@ -15,19 +19,33 @@ function Estoque() {
   const [editandoId, setEditandoId] = useState(null);
 
   async function carregarEstoque() {
-    setCarregando(true);
     try {
-      const data = await get("/estoque");
+      const data = await listarEstoque();
       setItens(data);
     } catch (err) {
-      setErro("Erro ao carregar estoque. Verifique se a API está em execução.");
+      setErro(err.message || "Erro ao carregar estoque. Verifique se a API está em execução.");
     } finally {
       setCarregando(false);
     }
   }
 
   useEffect(() => {
-    carregarEstoque();
+    let ativo = true;
+    listarEstoque()
+      .then((data) => {
+        if (ativo) setItens(data);
+      })
+      .catch((err) => {
+        if (ativo) {
+          setErro(err.message || "Erro ao carregar estoque. Verifique se a API está em execução.");
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   function limparCampos() {
@@ -52,10 +70,10 @@ function Estoque() {
       };
 
       if (editandoId) {
-        await put(`/estoque/${editandoId}`, payload);
+        await atualizarItemEstoque(editandoId, payload);
         setSucesso("Item de estoque atualizado com sucesso!");
       } else {
-        await post("/estoque", payload);
+        await criarItemEstoque(payload);
         setSucesso("Item de estoque cadastrado com sucesso!");
       }
 

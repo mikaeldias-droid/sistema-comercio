@@ -22,24 +22,4 @@ api.interceptors.response.use(
   }
 );
 
-export async function get(endpoint) {
-  const response = await api.get(endpoint);
-  return response.data;
-}
-
-export async function post(endpoint, body) {
-  const response = await api.post(endpoint, body);
-  return response.data;
-}
-
-export async function put(endpoint, body) {
-  const response = await api.put(endpoint, body);
-  return response.data;
-}
-
-export async function del(endpoint) {
-  const response = await api.delete(endpoint);
-  return response.data;
-}
-
 export default api;

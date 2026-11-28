@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { get, post, put, del } from "../services/api";
+import {
+  listar as listarProdutos,
+  criar as criarProduto,
+  atualizar as atualizarProduto,
+  remover as removerProduto,
+} from "../services/produtosService";
 import "./Produtos.css";
 
 function Produtos() {
@@ -29,19 +34,33 @@ function Produtos() {
   }
 
   async function carregarProdutos() {
-    setCarregando(true);
     try {
-      const data = await get("/produtos");
+      const data = await listarProdutos();
       setProdutos(data);
     } catch (err) {
-      setErro("Erro ao carregar produtos. Verifique se a API está em execução.");
+      setErro(err.message || "Erro ao carregar produtos. Verifique se a API está em execução.");
     } finally {
       setCarregando(false);
     }
   }
 
   useEffect(() => {
-    carregarProdutos();
+    let ativo = true;
+    listarProdutos()
+      .then((data) => {
+        if (ativo) setProdutos(data);
+      })
+      .catch((err) => {
+        if (ativo) {
+          setErro(err.message || "Erro ao carregar produtos. Verifique se a API está em execução.");
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   function limparCampos() {
@@ -68,10 +87,10 @@ function Produtos() {
       };
 
       if (editandoId) {
-        await put(`/produtos/${editandoId}`, payload);
+        await atualizarProduto(editandoId, payload);
         setSucesso("Produto atualizado com sucesso!");
       } else {
-        await post("/produtos", payload);
+        await criarProduto(payload);
         setSucesso("Produto cadastrado com sucesso!");
       }
 
@@ -97,7 +116,7 @@ function Produtos() {
     setErro("");
     setSucesso("");
     try {
-      await del(`/produtos/${id}`);
+      await removerProduto(id);
       setSucesso("Produto excluído com sucesso!");
       await carregarProdutos();
     } catch (err) {
