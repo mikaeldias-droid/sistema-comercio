@@ -11,6 +11,7 @@ import "./Usuarios.css";
 function Usuarios() {
   const [usuarios, setUsuarios] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [sucesso, setSucesso] = useState("");
   const [erro, setErro] = useState("");
 
@@ -60,6 +61,7 @@ function Usuarios() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setErro("");
     setSucesso("");
 
@@ -89,6 +91,7 @@ function Usuarios() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       if (editandoId) {
         const payload = {
@@ -115,6 +118,8 @@ function Usuarios() {
       limparCampos();
     } catch (err) {
       setErro(err.message || "Erro ao salvar usuário.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -129,14 +134,18 @@ function Usuarios() {
   }
 
   async function handleExcluir(id) {
+    if (isSubmitting) return;
     setErro("");
     setSucesso("");
+    setIsSubmitting(true);
     try {
       await removerUsuario(id);
       setSucesso("Usuário excluído com sucesso!");
       await carregarUsuarios();
     } catch (err) {
       setErro(err.message || "Erro ao excluir usuário.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -173,8 +182,12 @@ function Usuarios() {
         <label>Perfil</label>
         <input value={perfil} onChange={(e) => setPerfil(e.target.value)} />
 
-        <button type="submit">
-          {editandoId ? "ATUALIZAR USUÁRIO" : "CADASTRAR USUÁRIO"}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? "Enviando..."
+            : editandoId
+              ? "ATUALIZAR USUÁRIO"
+              : "CADASTRAR USUÁRIO"}
         </button>
       </form>
 
@@ -212,6 +225,7 @@ function Usuarios() {
                     /{" "}
                     <button
                       className="link-btn"
+                      disabled={isSubmitting}
                       onClick={() => handleExcluir(u.id)}
                     >
                       Excluir

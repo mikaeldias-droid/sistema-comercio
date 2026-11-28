@@ -15,6 +15,7 @@ import "./Produtos.css";
 function Produtos() {
   const [produtos, setProdutos] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [sucesso, setSucesso] = useState("");
   const [erro, setErro] = useState("");
 
@@ -73,6 +74,7 @@ function Produtos() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setErro("");
     setSucesso("");
 
@@ -94,6 +96,7 @@ function Produtos() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const payload = {
         nome: nomeCheck.valor,
@@ -115,6 +118,8 @@ function Produtos() {
       limparCampos();
     } catch (err) {
       setErro(err.message || "Erro ao salvar produto.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -122,7 +127,7 @@ function Produtos() {
     setNome(produto.nome);
     setCategoria(produto.categoria);
     setPreco(formatarPrecoExibicao(produto.preco));
-    setEstoque(produto.estoque);
+    setEstoque(String(produto.estoque));
     setObservacao(produto.observacao || "");
     setEditandoId(produto.id);
     setSucesso("");
@@ -130,14 +135,18 @@ function Produtos() {
   }
 
   async function handleExcluir(id) {
+    if (isSubmitting) return;
     setErro("");
     setSucesso("");
+    setIsSubmitting(true);
     try {
       await removerProduto(id);
       setSucesso("Produto excluído com sucesso!");
       await carregarProdutos();
     } catch (err) {
       setErro(err.message || "Erro ao excluir produto.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -182,8 +191,12 @@ function Produtos() {
           onChange={(e) => setObservacao(e.target.value)}
         />
 
-        <button type="submit">
-          {editandoId ? "ATUALIZAR PRODUTO" : "CADASTRAR PRODUTO"}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? "Enviando..."
+            : editandoId
+              ? "ATUALIZAR PRODUTO"
+              : "CADASTRAR PRODUTO"}
         </button>
       </form>
 
@@ -223,6 +236,7 @@ function Produtos() {
                     /{" "}
                     <button
                       className="link-btn"
+                      disabled={isSubmitting}
                       onClick={() => handleExcluir(p.id)}
                     >
                       Excluir

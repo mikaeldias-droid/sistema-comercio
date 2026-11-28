@@ -13,6 +13,7 @@ import "./Estoque.css";
 function Estoque() {
   const [itens, setItens] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [sucesso, setSucesso] = useState("");
   const [erro, setErro] = useState("");
 
@@ -62,6 +63,7 @@ function Estoque() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setErro("");
     setSucesso("");
 
@@ -83,6 +85,7 @@ function Estoque() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const payload = {
         produto: produtoCheck.valor,
@@ -103,6 +106,8 @@ function Estoque() {
       limparCampos();
     } catch (err) {
       setErro(err.message || "Erro ao salvar item de estoque.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -156,8 +161,12 @@ function Estoque() {
           onChange={(e) => setObservacao(e.target.value)}
         />
 
-        <button type="submit">
-          {editandoId ? "ATUALIZAR ITEM" : "ATUALIZAR ESTOQUE"}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? "Enviando..."
+            : editandoId
+              ? "ATUALIZAR ITEM"
+              : "ATUALIZAR ESTOQUE"}
         </button>
       </form>
 

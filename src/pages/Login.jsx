@@ -8,10 +8,12 @@ function Login() {
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setErro("");
 
     const usuarioCheck = validarTextoObrigatorio(usuario, "Usuário");
@@ -26,11 +28,14 @@ function Login() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       await login({ login: usuarioCheck.valor, senha });
       navigate("/usuarios");
     } catch (err) {
       setErro(err.message || "Erro ao conectar à API");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -59,7 +64,9 @@ function Login() {
           onChange={(e) => setSenha(e.target.value)}
         />
 
-        <button type="submit">ENTRAR</button>
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Enviando..." : "ENTRAR"}
+        </button>
       </form>
     </div>
   );
