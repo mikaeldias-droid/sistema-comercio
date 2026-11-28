@@ -5,6 +5,11 @@ import {
   atualizar as atualizarProduto,
   remover as removerProduto,
 } from "../services/produtosService";
+import {
+  validarTextoObrigatorio,
+  validarNumeroNaoNegativo,
+  validarInteiroNaoNegativo,
+} from "../utils/validacao";
 import "./Produtos.css";
 
 function Produtos() {
@@ -19,12 +24,6 @@ function Produtos() {
   const [estoque, setEstoque] = useState("");
   const [observacao, setObservacao] = useState("");
   const [editandoId, setEditandoId] = useState(null);
-
-  function formatarPrecoParaEnvio(valor) {
-    if (typeof valor === "number") return valor;
-    const str = String(valor).trim().replace(",", ".");
-    return parseFloat(str) || 0;
-  }
 
   function formatarPrecoExibicao(valor) {
     if (valor === undefined || valor === null || valor === "") return "0,00";
@@ -77,13 +76,31 @@ function Produtos() {
     setErro("");
     setSucesso("");
 
+    const nomeCheck = validarTextoObrigatorio(nome, "Nome do produto");
+    if (!nomeCheck.valido) {
+      setErro(nomeCheck.erro);
+      return;
+    }
+
+    const precoCheck = validarNumeroNaoNegativo(preco, "Preço");
+    if (!precoCheck.valido) {
+      setErro(precoCheck.erro);
+      return;
+    }
+
+    const estoqueCheck = validarInteiroNaoNegativo(estoque, "Quantidade em estoque");
+    if (!estoqueCheck.valido) {
+      setErro(estoqueCheck.erro);
+      return;
+    }
+
     try {
       const payload = {
-        nome,
-        categoria,
-        preco: formatarPrecoParaEnvio(preco),
-        estoque: parseInt(estoque, 10) || 0,
-        observacao,
+        nome: nomeCheck.valor,
+        categoria: categoria.trim(),
+        preco: precoCheck.valor,
+        estoque: estoqueCheck.valor,
+        observacao: observacao.trim(),
       };
 
       if (editandoId) {

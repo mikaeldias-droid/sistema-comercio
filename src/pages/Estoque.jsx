@@ -4,6 +4,10 @@ import {
   criar as criarItemEstoque,
   atualizar as atualizarItemEstoque,
 } from "../services/estoqueService";
+import {
+  validarTextoObrigatorio,
+  validarInteiroNaoNegativo,
+} from "../utils/validacao";
 import "./Estoque.css";
 
 function Estoque() {
@@ -61,12 +65,30 @@ function Estoque() {
     setErro("");
     setSucesso("");
 
+    const produtoCheck = validarTextoObrigatorio(produto, "Produto");
+    if (!produtoCheck.valido) {
+      setErro(produtoCheck.erro);
+      return;
+    }
+
+    const quantidadeCheck = validarInteiroNaoNegativo(quantidade, "Quantidade atual");
+    if (!quantidadeCheck.valido) {
+      setErro(quantidadeCheck.erro);
+      return;
+    }
+
+    const minimaCheck = validarInteiroNaoNegativo(minima, "Quantidade mínima");
+    if (!minimaCheck.valido) {
+      setErro(minimaCheck.erro);
+      return;
+    }
+
     try {
       const payload = {
-        produto,
-        quantidade: Number(quantidade),
-        minima: Number(minima),
-        observacao,
+        produto: produtoCheck.valor,
+        quantidade: quantidadeCheck.valor,
+        minima: minimaCheck.valor,
+        observacao: observacao.trim(),
       };
 
       if (editandoId) {

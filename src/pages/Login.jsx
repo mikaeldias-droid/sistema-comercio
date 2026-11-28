@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { login } from "../services/authService";
+import { validarTextoObrigatorio } from "../utils/validacao";
 import "./Login.css";
 
 function Login() {
@@ -13,8 +14,20 @@ function Login() {
     e.preventDefault();
     setErro("");
 
+    const usuarioCheck = validarTextoObrigatorio(usuario, "Usuário");
+    if (!usuarioCheck.valido) {
+      setErro(usuarioCheck.erro);
+      return;
+    }
+
+    const senhaCheck = validarTextoObrigatorio(senha, "Senha");
+    if (!senhaCheck.valido) {
+      setErro(senhaCheck.erro);
+      return;
+    }
+
     try {
-      await login({ login: usuario, senha });
+      await login({ login: usuarioCheck.valor, senha });
       navigate("/usuarios");
     } catch (err) {
       setErro(err.message || "Erro ao conectar à API");

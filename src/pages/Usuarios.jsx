@@ -5,6 +5,7 @@ import {
   atualizar as atualizarUsuario,
   remover as removerUsuario,
 } from "../services/usuariosService";
+import { validarTextoObrigatorio } from "../utils/validacao";
 import "./Usuarios.css";
 
 function Usuarios() {
@@ -62,16 +63,51 @@ function Usuarios() {
     setErro("");
     setSucesso("");
 
+    const nomeCheck = validarTextoObrigatorio(nome, "Nome");
+    if (!nomeCheck.valido) {
+      setErro(nomeCheck.erro);
+      return;
+    }
+
+    const loginCheck = validarTextoObrigatorio(login, "Login");
+    if (!loginCheck.valido) {
+      setErro(loginCheck.erro);
+      return;
+    }
+
+    if (!editandoId) {
+      const senhaCheck = validarTextoObrigatorio(senha, "Senha");
+      if (!senhaCheck.valido) {
+        setErro(senhaCheck.erro);
+        return;
+      }
+    }
+
+    const perfilCheck = validarTextoObrigatorio(perfil, "Perfil");
+    if (!perfilCheck.valido) {
+      setErro(perfilCheck.erro);
+      return;
+    }
+
     try {
       if (editandoId) {
-        const payload = { nome, login, perfil };
+        const payload = {
+          nome: nomeCheck.valor,
+          login: loginCheck.valor,
+          perfil: perfilCheck.valor,
+        };
         if (senha.trim()) {
           payload.senha = senha;
         }
         await atualizarUsuario(editandoId, payload);
         setSucesso("Usuário atualizado com sucesso!");
       } else {
-        await criarUsuario({ nome, login, senha, perfil });
+        await criarUsuario({
+          nome: nomeCheck.valor,
+          login: loginCheck.valor,
+          senha,
+          perfil: perfilCheck.valor,
+        });
         setSucesso("Usuário cadastrado com sucesso!");
       }
 
