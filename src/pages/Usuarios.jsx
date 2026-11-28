@@ -114,8 +114,8 @@ function Usuarios() {
         setSucesso("Usuário cadastrado com sucesso!");
       }
 
-      await carregarUsuarios();
       limparCampos();
+      await carregarUsuarios();
     } catch (err) {
       setErro(err.message || "Erro ao salvar usuário.");
     } finally {
@@ -140,6 +140,9 @@ function Usuarios() {
     setIsSubmitting(true);
     try {
       await removerUsuario(id);
+      if (editandoId === id) {
+        limparCampos();
+      }
       setSucesso("Usuário excluído com sucesso!");
       await carregarUsuarios();
     } catch (err) {

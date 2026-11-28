@@ -102,8 +102,8 @@ function Estoque() {
         setSucesso("Item de estoque cadastrado com sucesso!");
       }
 
-      await carregarEstoque();
       limparCampos();
+      await carregarEstoque();
     } catch (err) {
       setErro(err.message || "Erro ao salvar item de estoque.");
     } finally {

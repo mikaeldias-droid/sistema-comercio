@@ -114,8 +114,8 @@ function Produtos() {
         setSucesso("Produto cadastrado com sucesso!");
       }
 
-      await carregarProdutos();
       limparCampos();
+      await carregarProdutos();
     } catch (err) {
       setErro(err.message || "Erro ao salvar produto.");
     } finally {
@@ -125,7 +125,7 @@ function Produtos() {
 
   function handleEditar(produto) {
     setNome(produto.nome);
-    setCategoria(produto.categoria);
+    setCategoria(produto.categoria || "");
     setPreco(formatarPrecoExibicao(produto.preco));
     setEstoque(String(produto.estoque));
     setObservacao(produto.observacao || "");
@@ -141,6 +141,9 @@ function Produtos() {
     setIsSubmitting(true);
     try {
       await removerProduto(id);
+      if (editandoId === id) {
+        limparCampos();
+      }
       setSucesso("Produto excluído com sucesso!");
       await carregarProdutos();
     } catch (err) {

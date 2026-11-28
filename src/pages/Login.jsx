@@ -7,6 +7,7 @@ import "./Login.css";
 function Login() {
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
+  const [sucesso, setSucesso] = useState("");
   const [erro, setErro] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ function Login() {
     e.preventDefault();
     if (isSubmitting) return;
     setErro("");
+    setSucesso("");
 
     const usuarioCheck = validarTextoObrigatorio(usuario, "Usuário");
     if (!usuarioCheck.valido) {
@@ -31,6 +33,9 @@ function Login() {
     setIsSubmitting(true);
     try {
       await login({ login: usuarioCheck.valor, senha });
+      setSucesso("Login realizado com sucesso!");
+      setUsuario("");
+      setSenha("");
       navigate("/usuarios");
     } catch (err) {
       setErro(err.message || "Erro ao conectar à API");
@@ -43,6 +48,12 @@ function Login() {
     <div className="login-container">
       <form className="login-box" onSubmit={handleSubmit}>
         <h1>Sistema de Comércio</h1>
+
+        {sucesso && (
+          <p style={{ color: "#065f46", fontSize: "13px", marginBottom: "16px", textAlign: "center" }}>
+            {sucesso}
+          </p>
+        )}
 
         {erro && (
           <p style={{ color: "#dc2626", fontSize: "13px", marginBottom: "16px", textAlign: "center" }}>
