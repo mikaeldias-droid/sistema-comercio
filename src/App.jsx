@@ -3,6 +3,7 @@ import Login from "./pages/Login";
 import Usuarios from "./pages/Usuarios";
 import Produtos from "./pages/Produtos";
 import Estoque from "./pages/Estoque";
+import Clientes from "./pages/Clientes";
 import "./App.css";
 
 function Menu() {
@@ -14,6 +15,7 @@ function Menu() {
       <NavLink to="/usuarios" className={linkClass}>Usuários</NavLink>
       <NavLink to="/produtos" className={linkClass}>Produtos</NavLink>
       <NavLink to="/estoque" className={linkClass}>Estoque</NavLink>
+      <NavLink to="/clientes" className={linkClass}>Clientes</NavLink>
     </nav>
   );
 }
@@ -28,6 +30,7 @@ function App() {
           <Route path="/usuarios" element={<Usuarios />} />
           <Route path="/produtos" element={<Produtos />} />
           <Route path="/estoque" element={<Estoque />} />
+          <Route path="/clientes" element={<Clientes />} />
         </Routes>
       </div>
     </BrowserRouter>
