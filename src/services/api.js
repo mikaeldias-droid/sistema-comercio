@@ -1,75 +1,45 @@
-const API_URL = 'http://localhost:3000/api';
+import axios from "axios";
 
-async function handleResponse(response) {
-  if (!response.ok) {
-    let errorMessage = `Erro HTTP: ${response.status}`;
-    try {
-      const errorData = await response.json();
-      if (errorData && errorData.error) {
-        errorMessage = errorData.error;
-      } else if (errorData && errorData.message) {
-        errorMessage = errorData.message;
-      }
-    } catch {
-      // Se não for JSON, mantém a mensagem com status
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000/api",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const apiMessage = error.response?.data?.error;
+    const fallbackMessage = error.response
+      ? `Erro HTTP: ${error.response.status}`
+      : "Não foi possível conectar à API. Verifique se o servidor está em execução.";
+    const customError = new Error(apiMessage || fallbackMessage);
+    if (error.response?.status) {
+      customError.status = error.response.status;
     }
-    const error = new Error(errorMessage);
-    error.status = response.status;
-    throw error;
+    return Promise.reject(customError);
   }
-
-  const contentType = response.headers.get('content-type');
-  if (contentType && contentType.includes('application/json')) {
-    return await response.json();
-  }
-  return null;
-}
+);
 
 export async function get(endpoint) {
-  const url = `${API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  const response = await fetch(url);
-  return handleResponse(response);
+  const response = await api.get(endpoint);
+  return response.data;
 }
 
 export async function post(endpoint, body) {
-  const url = `${API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-  return handleResponse(response);
+  const response = await api.post(endpoint, body);
+  return response.data;
 }
 
 export async function put(endpoint, body) {
-  const url = `${API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  const response = await fetch(url, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-  return handleResponse(response);
+  const response = await api.put(endpoint, body);
+  return response.data;
 }
 
 export async function del(endpoint) {
-  const url = `${API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  const response = await fetch(url, {
-    method: 'DELETE',
-  });
-  return handleResponse(response);
+  const response = await api.delete(endpoint);
+  return response.data;
 }
-
-const api = {
-  baseUrl: API_URL,
-  get,
-  post,
-  put,
-  delete: del,
-  del,
-};
 
 export default api;
