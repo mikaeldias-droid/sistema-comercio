@@ -1,0 +1,55 @@
+.pedidos-form select {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #111827;
+}
+
+.pedidos-form select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.pedidos-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pedidos-itens {
+    grid-column: 1 / -1;
+}
+
+.pedidos-itens .usuarios-table {
+    margin-top: 0;
+}
+
+.pedidos-vazio {
+    color: #6b7280;
+    font-size: 13px;
+    text-align: center;
+    padding: 8px 0;
+}
+
+.pedidos-total {
+    grid-column: 1 / -1;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.pedidos-form .link-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0;
+    margin-top: 0;
+    min-width: 0;
+    grid-column: auto;
+    justify-self: auto;
+}
