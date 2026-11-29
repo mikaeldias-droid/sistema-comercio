@@ -12,53 +12,65 @@ Projeto Integrador desenvolvido para a disciplina de Projeto Integrador, do curs
 
 ## Sobre o projeto
 
-Sistema para auxiliar pequenos comerciantes na gestão do dia a dia: cadastro de usuários, controle de produtos e estoque.
+Sistema para auxiliar pequenos comerciantes na gestão do dia a dia: cadastro de usuários, clientes e produtos, controle de estoque e registro de pedidos.
 
 ## Tecnologias utilizadas
 
 - React
 - Vite
 - React Router DOM
+- Axios
 - JavaScript
 - CSS
 
 ## Telas implementadas
 
 - Login
-- Cadastro de Usuários (CRUD integrado à API)
-- Cadastro de Produtos (CRUD integrado à API)
-- Controle de Estoque (integrado à API)
+- Usuários (CRUD)
+- Produtos (CRUD)
+- Estoque (CRUD)
+- Clientes (CRUD)
+- Pedidos (registro com itens e listagem)
+
+## Organização do código
+
+- `src/pages`: telas da aplicação
+- `src/services`: camada de serviço, com uma instância base do Axios (`api.js`) e um serviço por recurso (autenticação, usuários, produtos, estoque, clientes e pedidos)
+- `src/utils`: funções de validação
+
+Cada tela trata os estados da requisição: validação antes do envio, carregamento (botão desabilitado durante o envio), sucesso e erro, com `try/catch/finally`.
 
 ## Como rodar o projeto
 
-Para o funcionamento completo da aplicação, **é necessário rodar a API (backend) e o frontend simultaneamente**:
+Para o funcionamento completo, é necessário rodar a API (backend) e o frontend ao mesmo tempo:
 
-### 1. Iniciar a API (Backend)
-Na pasta do backend (`sistema-comercio-api`), instale as dependências e inicie o servidor:
+1. Iniciar a API. Na pasta `sistema-comercio-api`:
+
 ```bash
 npm install
 npm run dev
 ```
-A API subirá em `http://localhost:3000`.
 
-### 2. Iniciar o Frontend (React + Vite)
-Na pasta deste projeto (`sistema-comercio`), instale as dependências e inicie o servidor de desenvolvimento:
+A API sobe em http://localhost:3000.
+
+2. Iniciar o frontend. Na pasta deste projeto:
+
 ```bash
 npm install
 npm run dev
 ```
-O frontend abrirá em `http://localhost:5173` (ou outra porta indicada pelo Vite).
 
-> **Atenção:** Mantenha os dois terminais rodando (`npm run dev` nas duas pastas) para que o frontend consiga se comunicar com a API e salvar os dados no banco SQLite.
+O frontend abre em http://localhost:5173 (ou outra porta indicada pelo Vite).
 
-Login inicial: usuário admin e senha 123456 (criado automaticamente pela API).
+A URL da API pode ser alterada pela variável `VITE_API_URL` (veja o arquivo `.env.example`).
+
+Login inicial: usuário `admin` e senha `123456` (criado automaticamente pela API).
 
 ## Gerenciamento do projeto
 
-O board do Trello com o backlog e a organização das sprints pode ser acessado em:
-https://trello.com/b/kXcDqxvR/sistema-web-pequeno-comercio
+Trello: https://trello.com/b/kXcDqxvR/sistema-web-pequeno-comercio
 
 ## Repositórios
 
-- **Frontend:** https://github.com/mikaeldias-droid/sistema-comercio
-- **Backend (API):** https://github.com/mikaeldias-droid/sistema-comercio-api
+- Frontend: https://github.com/mikaeldias-droid/sistema-comercio
+- Backend (API): https://github.com/mikaeldias-droid/sistema-comercio-api
