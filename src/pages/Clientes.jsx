@@ -115,6 +115,7 @@ function Clientes() {
 
   async function handleExcluir(id) {
     if (isSubmitting) return;
+    if (!window.confirm("Deseja realmente excluir este cliente?")) return;
     setErro("");
     setSucesso("");
     setIsSubmitting(true);

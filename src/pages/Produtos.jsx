@@ -136,6 +136,7 @@ function Produtos() {
 
   async function handleExcluir(id) {
     if (isSubmitting) return;
+    if (!window.confirm("Deseja realmente excluir este produto?")) return;
     setErro("");
     setSucesso("");
     setIsSubmitting(true);

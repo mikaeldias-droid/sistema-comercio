@@ -135,6 +135,7 @@ function Usuarios() {
 
   async function handleExcluir(id) {
     if (isSubmitting) return;
+    if (!window.confirm("Deseja realmente excluir este usuário?")) return;
     setErro("");
     setSucesso("");
     setIsSubmitting(true);

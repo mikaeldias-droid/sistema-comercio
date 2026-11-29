@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
 import {
   listar as listarEstoque,
-  criar as criarItemEstoque,
-  atualizar as atualizarItemEstoque,
+  criar as criarItem,
+  atualizar as atualizarItem,
+  remover as removerItem,
 } from "../services/estoqueService";
-import {
-  validarTextoObrigatorio,
-  validarInteiroNaoNegativo,
-} from "../utils/validacao";
 import "./Estoque.css";
+
+function inteiroNaoNegativo(valor) {
+  return /^\d+$/.test(String(valor).trim());
+}
 
 function Estoque() {
   const [itens, setItens] = useState([]);
@@ -23,12 +24,12 @@ function Estoque() {
   const [observacao, setObservacao] = useState("");
   const [editandoId, setEditandoId] = useState(null);
 
-  async function carregarEstoque() {
+  async function carregarItens() {
     try {
       const data = await listarEstoque();
       setItens(data);
     } catch (err) {
-      setErro(err.message || "Erro ao carregar estoque. Verifique se a API está em execução.");
+      setErro(err.message || "Erro ao carregar o estoque. Verifique se a API está em execução.");
     } finally {
       setCarregando(false);
     }
@@ -42,7 +43,7 @@ function Estoque() {
       })
       .catch((err) => {
         if (ativo) {
-          setErro(err.message || "Erro ao carregar estoque. Verifique se a API está em execução.");
+          setErro(err.message || "Erro ao carregar o estoque. Verifique se a API está em execução.");
         }
       })
       .finally(() => {
@@ -61,64 +62,84 @@ function Estoque() {
     setEditandoId(null);
   }
 
+  function situacaoDoItem(item) {
+    if (item.situacao) return item.situacao;
+    return Number(item.quantidade) <= Number(item.minima) ? "Estoque baixo" : "Disponível";
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     if (isSubmitting) return;
     setErro("");
     setSucesso("");
 
-    const produtoCheck = validarTextoObrigatorio(produto, "Produto");
-    if (!produtoCheck.valido) {
-      setErro(produtoCheck.erro);
+    if (!produto.trim()) {
+      setErro("Produto é obrigatório.");
       return;
     }
-
-    const quantidadeCheck = validarInteiroNaoNegativo(quantidade, "Quantidade atual");
-    if (!quantidadeCheck.valido) {
-      setErro(quantidadeCheck.erro);
+    if (!inteiroNaoNegativo(quantidade)) {
+      setErro("Quantidade atual deve ser um número inteiro maior ou igual a zero.");
       return;
     }
-
-    const minimaCheck = validarInteiroNaoNegativo(minima, "Quantidade mínima");
-    if (!minimaCheck.valido) {
-      setErro(minimaCheck.erro);
+    if (!inteiroNaoNegativo(minima)) {
+      setErro("Quantidade mínima deve ser um número inteiro maior ou igual a zero.");
       return;
     }
 
     setIsSubmitting(true);
     try {
       const payload = {
-        produto: produtoCheck.valor,
-        quantidade: quantidadeCheck.valor,
-        minima: minimaCheck.valor,
+        produto: produto.trim(),
+        quantidade: Number(quantidade),
+        minima: Number(minima),
         observacao: observacao.trim(),
       };
 
       if (editandoId) {
-        await atualizarItemEstoque(editandoId, payload);
+        await atualizarItem(editandoId, payload);
         setSucesso("Item de estoque atualizado com sucesso!");
       } else {
-        await criarItemEstoque(payload);
+        await criarItem(payload);
         setSucesso("Item de estoque cadastrado com sucesso!");
       }
 
       limparCampos();
-      await carregarEstoque();
+      await carregarItens();
     } catch (err) {
-      setErro(err.message || "Erro ao salvar item de estoque.");
+      setErro(err.message || "Erro ao salvar o item de estoque.");
     } finally {
       setIsSubmitting(false);
     }
   }
 
   function handleEditar(item) {
-    setProduto(item.produto);
-    setQuantidade(item.quantidade);
-    setMinima(item.minima);
+    setProduto(item.produto || "");
+    setQuantidade(String(item.quantidade ?? ""));
+    setMinima(String(item.minima ?? ""));
     setObservacao(item.observacao || "");
     setEditandoId(item.id);
     setSucesso("");
     setErro("");
+  }
+
+  async function handleExcluir(id) {
+    if (isSubmitting) return;
+    if (!window.confirm("Deseja realmente excluir este item do estoque?")) return;
+    setErro("");
+    setSucesso("");
+    setIsSubmitting(true);
+    try {
+      await removerItem(id);
+      if (editandoId === id) {
+        limparCampos();
+      }
+      setSucesso("Item de estoque excluído com sucesso!");
+      await carregarItens();
+    } catch (err) {
+      setErro(err.message || "Erro ao excluir o item de estoque.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -144,6 +165,7 @@ function Estoque() {
         <label>Quantidade atual</label>
         <input
           type="number"
+          min="0"
           value={quantidade}
           onChange={(e) => setQuantidade(e.target.value)}
         />
@@ -151,6 +173,7 @@ function Estoque() {
         <label>Quantidade mínima</label>
         <input
           type="number"
+          min="0"
           value={minima}
           onChange={(e) => setMinima(e.target.value)}
         />
@@ -188,7 +211,7 @@ function Estoque() {
             {itens.length === 0 ? (
               <tr>
                 <td colSpan="4" style={{ textAlign: "center", color: "#6b7280", padding: "16px" }}>
-                  Nenhum item cadastrado no estoque.
+                  Nenhum item no estoque.
                 </td>
               </tr>
             ) : (
@@ -196,16 +219,22 @@ function Estoque() {
                 <tr key={i.id}>
                   <td>{i.produto}</td>
                   <td>{i.quantidade}</td>
-                  <td
-                    className={
-                      i.situacao === "Estoque baixo" ? "baixo" : "disponivel"
-                    }
-                  >
-                    {i.situacao}
+                  <td>
+                    <span className={situacaoDoItem(i) === "Estoque baixo" ? "baixo" : "disponivel"}>
+                      {situacaoDoItem(i)}
+                    </span>
                   </td>
                   <td>
                     <button className="link-btn" onClick={() => handleEditar(i)}>
                       Editar
+                    </button>{" "}
+                    /{" "}
+                    <button
+                      className="link-btn"
+                      disabled={isSubmitting}
+                      onClick={() => handleExcluir(i.id)}
+                    >
+                      Excluir
                     </button>
                   </td>
                 </tr>
